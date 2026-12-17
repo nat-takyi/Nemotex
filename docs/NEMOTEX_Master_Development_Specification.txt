@@ -1,0 +1,880 @@
+NEMOTEX
+
+Master Product & Development Specification
+
+Product tagline: Connect without limits.
+Document purpose: Source of truth for product planning, architecture,
+implementation, testing, and delivery.
+Version: 1.0 — 17 December 2026
+Status: Product requirements baseline; implementation details must be
+validated during engineering.
+
+------------------------------------------------------------------------
+
+1. Executive Summary
+
+NEMOTEX is an Android-first messaging and social communication platform.
+Its purpose is to help people communicate through private and group
+messaging, share media and files, make voice and video calls,
+participate in communities, and use optional AI assistance. A
+distinguishing capability is Nearby Chat: a simple one-to-one text
+messaging mode designed to work directly between two nearby Android
+phones without internet access or SMS.
+
+NEMOTEX should feel modern, expressive, approachable, and
+privacy-conscious. The app must be designed for real Android devices,
+including modest hardware and variable network conditions. Development
+should proceed from a verified foundation to increasingly advanced
+capabilities. The product vision is broad, but the first release must be
+deliberately limited to a small, testable feature set.
+
+This document records desired product behaviour. It does not claim that
+any feature has already been implemented, that a particular wireless
+technology will work on every device, or that NEMOTEX already provides
+end-to-end encryption. Those are engineering outcomes that must be
+designed, implemented, and tested.
+
+2. Product Vision and Principles
+
+2.1 Vision
+
+Create a reliable, flexible communication app where users can stay
+connected online and, in suitable nearby situations, communicate
+directly device-to-device without relying on internet or SMS.
+
+2.2 Product principles
+
+1.  Useful before complicated: core messaging must work reliably before
+    advanced social or AI features are added.
+2.  Privacy by design: collect the minimum data needed, explain
+    permissions, and give users understandable controls.
+3.  User control: sensitive actions require clear consent and
+    confirmation.
+4.  Honest status: never show false delivery, read, encryption, or
+    connection claims.
+5.  Resilient communication: handle poor connectivity, interrupted
+    transfers, retries, and app restarts safely.
+6.  Accessible design: readable text, clear touch targets, useful
+    contrast, and straightforward navigation.
+7.  Modular development: features should be independently testable and
+    added without destabilising the core.
+8.  Transparent AI: AI-generated or AI-assisted content must be
+    identifiable and controllable.
+9.  Responsible safety features: SOS, reporting, stealth, and moderation
+    must have clear safeguards and avoid covert or misleading behaviour.
+
+3. Target Platform, Users, and Constraints
+
+3.1 Initial platform
+
+-   Primary platform: Android phones.
+-   Initial experience: Android application with a responsive interface
+    suitable for common phone screen sizes.
+-   The user is developing from an Android phone and wants a workflow
+    that does not require owning or operating a desktop computer.
+-   Prefer free or open-source development tools and cloud-based build
+    automation where practical.
+-   A cloud build should produce a downloadable APK artifact.
+
+3.2 Engineering constraints
+
+-   Proposed native stack: Kotlin and Jetpack Compose, subject to a
+    brief technical validation before implementation.
+-   Use Android-supported APIs and current stable tooling compatible
+    with the chosen minimum SDK.
+-   Keep secrets out of source control.
+-   Do not commit signing keys, private API keys, tokens, or
+    credentials.
+-   Pin or document dependency versions and keep a reproducible build
+    configuration.
+-   GitHub Actions may build and test the project in the cloud. The
+    workflow must report failures honestly and upload artifacts only
+    after successful builds.
+-   Any free-tier service must be checked for current usage limits,
+    build minutes, storage limits, and terms before relying on it.
+
+3.3 Audience and positioning
+
+NEMOTEX is intended as a general-purpose messaging and social
+communication product. Its final audience segments, launch region, age
+policy, and monetisation strategy require separate product decisions. Do
+not assume that every feature is suitable for every age group or
+jurisdiction.
+
+4. Brand and Visual Identity
+
+4.1 Existing visual direction
+
+Use the user’s supplied NEMOTEX logo concept as the visual reference: -
+Dark navy background. - Coral and turquoise accent colours. - Pixel-art
+speech-bubble symbol. - NEMOTEX wordmark for brand presentation.
+
+4.2 Logo usage
+
+-   Android launcher icon: use the speech-bubble symbol without the
+    wordmark so it remains legible at small sizes.
+-   Welcome and splash screens: use the full logo/wordmark where
+    appropriate.
+-   Preserve the supplied design as the source reference. Do not
+    redesign or replace it without approval.
+-   The actual image file must be added to the repository by the user or
+    supplied through the project workflow. Do not assume a filename or
+    file extension.
+
+4.3 Interface direction
+
+-   Dark navy should form the main visual foundation.
+-   Coral and turquoise should be used as purposeful accent colours, not
+    indiscriminately.
+-   Use consistent spacing, typography, iconography, rounded surfaces,
+    and clear visual hierarchy.
+-   Provide loading, empty, offline, error, retry, sent, delivered, and
+    failed states where relevant.
+-   Avoid clutter, tiny controls, and decorative effects that reduce
+    readability or performance.
+-   Respect Android system settings where practical, including font
+    scaling and system navigation.
+
+5. Product Scope and Feature Inventory
+
+The following is the desired product scope. Selection means the user
+wants the capability included in the product plan; it does not mean it
+is implemented or that it must appear in the first release.
+
+5.1 Core communication
+
+-   One-to-one conversations.
+-   Group chats.
+-   Communities and community spaces.
+-   Text messages with clear sending and delivery states.
+-   Message history and synchronisation across reconnects where
+    supported by the architecture.
+-   Search conversations and messages, subject to privacy and
+    performance design.
+
+5.2 Selected messaging and media features
+
+The user explicitly selected these capabilities: 1. Voice messages. 2.
+Photo sharing. 3. File sharing. 4. Voice calls. 5. Video calls. 6.
+Disappearing messages. 7. Automatic translation. 8. Group chats.
+
+Requirements: - Voice messages need record, preview, cancel, send,
+playback, and failure/retry states. - Photo sharing needs preview,
+upload/download progress, and user-controlled media access. - File
+sharing must enforce sensible size/type limits, show file details, and
+handle interrupted transfers. - Voice and video calls require a separate
+signalling, connectivity, permissions, and security design. Do not claim
+calls are available until real-device tests pass. - Disappearing
+messages need clear expiry rules and user-visible indicators. Explain
+that recipients may screenshot, copy, photograph, export, or otherwise
+retain content. Expiry cannot guarantee deletion from every device or
+backup. - Automatic translation should identify translated content,
+preserve access to the original where practical, and let users control
+whether translation is automatic or manual. - Group chats must support
+membership, roles, invitations, leaving, blocking/reporting, and clear
+permission boundaries.
+
+5.3 Nearby Chat — distinctive capability
+
+The user chose a deliberately simple first version: - One-to-one only. -
+Text-only. - Two nearby Android phones connect directly. - No internet
+connection required for the direct exchange. - No SMS required. - Both
+participants explicitly enable Nearby Chat and approve the connection. -
+Pairing must include a matching code or equivalent confirmation to
+reduce accidental or malicious pairing. - Show pending, sending, sent,
+failed, and retry states. - Reconnection must deliver eligible pending
+messages only once. - First version excludes group chat, file transfer,
+and mesh relaying.
+
+Nearby Chat engineering requirements
+
+-   Evaluate Bluetooth, Wi-Fi Direct, and other Android-supported local
+    connectivity options before choosing an implementation.
+-   Document device/Android-version compatibility, permissions,
+    discovery behaviour, connection lifecycle, throughput, battery
+    impact, and background limitations.
+-   Do not promise that discovery or delivery works when the app is
+    force-stopped, background-restricted, or permissions are denied.
+-   Use authenticated pairing and protect message transport. Define how
+    identities and keys are established.
+-   Store outgoing messages in a durable local queue.
+-   Use stable message identifiers and acknowledgement semantics to
+    prevent duplicates.
+-   Handle connection loss, app process death, device sleep, duplicate
+    packets, and retry backoff.
+-   Make the current connection and its limitations visible to both
+    users.
+-   Do not silently switch to internet or SMS. Any fallback must be
+    separately disclosed and approved.
+
+Nearby Chat acceptance test
+
+With two physical Android phones: 1. Enable Nearby Chat on both phones.
+2. Turn off internet access and ensure SMS is not used. 3. Discover and
+pair the phones using the confirmation mechanism. 4. Exchange text in
+both directions. 5. Interrupt the connection while messages are pending.
+6. Reconnect and verify that pending messages arrive once, not zero
+times or multiple times. 7. Verify that failed pairing, revoked
+permissions, and unsupported devices produce clear explanations. 8.
+Repeat after app restart and document results by device and Android
+version.
+
+5.4 AI capabilities
+
+The user selected: - Dedicated AI assistant. - AI mentions in
+groups/comments. - Smart reply suggestions. - Caption assistant.
+
+AI assistant
+
+-   Provide a clearly labelled assistant experience.
+-   Explain what data is sent to an AI provider and when.
+-   Let users control optional context access.
+-   Do not expose private conversations to a model without explicit,
+    informed permission and a documented purpose.
+-   Provide a way to disable AI features.
+-   Do not represent generated output as guaranteed correct.
+
+AI mentions
+
+-   Users may invoke the assistant in eligible groups or community
+    contexts.
+-   Make invocation and response visible.
+-   Respect group settings and member permissions.
+-   Avoid reading or processing unrelated messages by default.
+
+Smart replies
+
+-   Suggestions must be optional and editable before sending.
+-   Never send a suggested reply automatically unless a separate,
+    explicit automation feature is later designed and approved.
+-   Do not infer sensitive personal attributes from messages.
+
+Caption assistant
+
+-   Help users draft or improve captions for content they choose.
+-   Show generated text for review before posting.
+-   Do not upload media or captions to an external service without clear
+    disclosure and consent.
+
+Optional future offline AI Reply Assistant
+
+A future proposal is an opt-in assistant that can monitor and respond to
+incoming messages within user-configured chats, groups, or communities
+while the user is offline. This is not part of the initial release. - It
+must only operate in explicitly enabled scopes. - It must use permitted
+message history and user-approved examples. - Replies must be disclosed
+as AI-generated or sent by the user’s AI assistant. - Users need pause,
+disable, review, and audit controls. - Sensitive actions and
+uncertain/high-impact responses must require user approval. - It must
+not impersonate the user deceptively or bypass platform permissions. -
+Feasibility, local processing, privacy, battery, and provider costs
+require research before implementation.
+
+5.5 Privacy, security, moderation, and safety features
+
+The user selected: - App lock. - Stealth Mode. - Reporting and
+appeals. - Emergency SOS.
+
+App lock
+
+-   Support Android biometrics and/or device credentials through
+    supported platform APIs.
+-   Provide a secure fallback if biometrics are unavailable.
+-   Let users configure when the lock activates.
+-   Do not implement a home-grown biometric system or store raw
+    biometric data.
+-   Consider notification previews, app switcher snapshots, and
+    re-authentication after inactivity.
+
+Stealth Mode — all three capabilities selected
+
+A. Invisible presence - Hide online status. - Hide typing indicators. -
+Disable read receipts. - Allow independent controls where technically
+appropriate. - Do not falsify delivery states or mislead users about
+whether a message was delivered.
+
+B. Private chats - Allow selected conversations to be locked behind
+authentication. - Keep locked chats out of ordinary chat lists where
+feasible. - Protect previews and recent-app snapshots. - Define recovery
+behaviour if the user forgets their app-level credential; prefer
+platform authentication and secure recovery rather than a weak bypass.
+
+C. Discreet app experience - Let users hide sensitive notification
+content. - Offer discreet notification presentation and privacy
+controls. - Explain what remains visible to Android, notification
+listeners, backups, or other system-level surfaces. - Make the feature
+easy for the account owner to understand, configure, and disable.
+
+Stealth Mode is a legitimate user privacy feature. It must not be used
+to conceal abusive behaviour, bypass device-owner controls, or
+misrepresent message status.
+
+Reporting and appeals
+
+-   Allow users to report accounts, messages, groups, or community
+    content.
+-   Explain what information is included in a report before submission.
+-   Provide confirmation and a report reference.
+-   Provide moderation review states and an appeal route.
+-   Use clear community rules and proportionate enforcement.
+-   Restrict access to report data to authorised moderation roles.
+-   Establish retention and escalation policies before launch.
+
+Emergency SOS
+
+-   Must be user-initiated and consent-based.
+-   Explain exactly what happens before activation.
+-   Request location permission only when needed and explain its use.
+-   Let the user select trusted contacts and manage them.
+-   Provide a clear cancellation flow and safeguards against accidental
+    activation.
+-   Show whether a message was successfully sent; never imply emergency
+    services were contacted unless an actual supported integration
+    confirms it.
+-   Do not silently collect or continuously transmit location.
+-   Local legal, emergency-service, and safeguarding requirements must
+    be researched for launch regions.
+
+5.6 Avatars and virtual pets
+
+The product vision includes: - Stylised anime avatars. - 3D avatar
+styles. - Multiple pets per user. - Ability to display multiple pets
+together. - A full built-in creator for ordinary users. - Optional
+advanced customisation for importing or creating supported custom
+assets. - Advanced creation must remain optional and must not be
+required to use the ordinary creator.
+
+Requirements: - Define supported asset formats and strict file/resource
+limits. - Validate imported assets and isolate parsing/rendering
+risks. - Provide accessible defaults and avoid paywalling basic identity
+expression in the initial experience. - Design this as a later milestone
+after core messaging is stable.
+
+5.7 Communities and social capabilities
+
+-   Communities are spaces containing groups, channels, or topic-based
+    conversations, subject to final information architecture.
+-   Define owners, administrators, moderators, members, invitations,
+    permissions, bans, and appeals.
+-   Provide reporting and blocking tools.
+-   Prevent unauthorised access to private community content.
+-   Design anti-spam, rate-limiting, and abuse controls before public
+    launch.
+-   Community discovery and public profiles require separate privacy and
+    safety review.
+
+6. Accounts, Identity, and Contacts
+
+The final account model must be decided before online messaging
+implementation. At minimum, product discovery must settle: - Whether
+accounts use phone number, email, username, or a combination. - Whether
+users can discover each other by username, contacts, QR code, or
+invitation link. - Whether phone contacts are uploaded, matched locally,
+or not accessed. - Account recovery and device-change process. -
+Multi-device support and session management. - Blocking, muting, and
+visibility rules. - Age requirements and parental/safeguarding
+considerations for the intended market.
+
+Do not collect contacts, location, microphone, camera, files, or other
+sensitive permissions before the related feature is used and explained.
+
+7. Security and Privacy Architecture
+
+Security is a foundational requirement, not a decorative feature.
+
+7.1 Security baseline
+
+-   Use HTTPS/TLS for network communication.
+-   Store sensitive local data using Android-recommended secure storage
+    practices.
+-   Keep authentication tokens out of logs and plaintext preferences.
+-   Apply least privilege to backend services and internal roles.
+-   Validate all server-side inputs and enforce authorisation on the
+    server, not only in the UI.
+-   Rate-limit authentication, discovery, messaging, uploads, and other
+    abuse-prone endpoints.
+-   Use secure session expiry and revocation.
+-   Protect against replay, duplicate requests, enumeration, injection,
+    and insecure direct object references.
+-   Avoid logging message bodies, passwords, tokens, private media URLs,
+    or precise location unless an explicitly approved diagnostic design
+    requires it.
+-   Create a vulnerability reporting and patch process.
+
+7.2 End-to-end encryption (E2EE)
+
+E2EE is a required architectural decision for private messaging and
+calls before production launch, but it must not be claimed until
+implemented and independently reviewed. - Research established, audited
+protocols and libraries rather than inventing cryptography. - Define
+identity keys, session setup, key rotation, device linking, group key
+management, recovery, and lost-device handling. - Explain backup
+implications; encrypted backups need a separate key-management design. -
+Define how reports work when message content is end-to-end encrypted. -
+Ensure notifications do not unintentionally expose plaintext. - Nearby
+Chat also needs authenticated, protected device-to-device
+communication. - Do not create a custom encryption algorithm.
+
+7.3 Data minimisation and user rights
+
+-   Publish clear privacy disclosures before public launch.
+-   Define what data is collected, why, where it is stored, who can
+    access it, and when it is deleted.
+-   Provide account deletion and data export processes subject to
+    applicable law.
+-   Define backup, retention, and deletion behaviour.
+-   Provide permission revocation and feature disable controls.
+-   Research applicable Ghanaian and other launch-region privacy and
+    communications laws before release.
+
+8. UX and Navigation Requirements
+
+A proposed top-level navigation structure: 1. Chats 2. Communities 3.
+Calls 4. AI Assistant 5. Profile / Settings
+
+This is a proposal, not a final locked design. Validate it with screen
+flows and user testing.
+
+Required screens should be designed as relevant milestones are
+reached: - Splash / welcome. - Sign up / sign in / account recovery. -
+Main chat list. - One-to-one conversation. - Group conversation. - New
+chat / contact discovery. - Nearby Chat discovery, pairing,
+conversation, and connection states. - Media/file preview and transfer
+progress. - Call interface and call permissions. - Community list,
+community home, member list, and moderation tools. - AI assistant and AI
+settings. - Profile, avatar/pet studio, privacy, security,
+notifications, and app lock settings. - Reporting, appeals, and SOS
+setup/activation.
+
+Every screen must include appropriate empty, loading, offline, error,
+permission-denied, and success states. Navigation must remain usable
+with Android back behaviour and varying screen sizes.
+
+9. Technical Architecture Proposal
+
+The following is a starting architecture to validate, not a command to
+adopt blindly.
+
+9.1 Android client
+
+-   Kotlin.
+-   Jetpack Compose for UI.
+-   ViewModel/state-driven presentation.
+-   Repository pattern separating UI from data sources.
+-   Coroutines and Flow for asynchronous work.
+-   Room or another suitable local database for durable local state.
+-   DataStore or secure platform storage for preferences and non-secret
+    configuration.
+-   WorkManager only for tasks that are appropriate for
+    scheduled/retryable background work; do not assume it guarantees
+    real-time delivery.
+-   Dependency injection if it improves maintainability without
+    unnecessary complexity.
+-   Modular packages or Gradle modules where boundaries justify them.
+
+9.2 Backend
+
+Choose the backend after comparing: - Authentication and account
+management. - Real-time message delivery. - Durable message storage and
+synchronisation. - Media/file storage. - Push notifications. -
+Group/community permissions. - Moderation and reporting. - Operational
+cost, free-tier limits, data residency, and vendor lock-in.
+
+A previous prototype used a NestJS backend, but this restart must
+evaluate the backend afresh. Do not reuse old code merely because it
+exists.
+
+9.3 Suggested logical components
+
+-   Android UI and navigation.
+-   Authentication and identity.
+-   Conversation and membership service.
+-   Message send/receive and synchronisation.
+-   Local message database and outbox.
+-   Media transfer and storage.
+-   Nearby device discovery and secure local transport.
+-   Push notification service.
+-   Group/community management.
+-   Calls and signalling.
+-   AI gateway/provider abstraction.
+-   Privacy, reporting, moderation, and safety.
+-   Observability and diagnostics with privacy-safe telemetry.
+
+9.4 Offline-first messaging model
+
+-   Persist outgoing messages locally before attempting network
+    transmission.
+-   Use stable unique message IDs.
+-   Maintain explicit states such as queued, sending, sent-to-server,
+    delivered-to-recipient, read (only where enabled), and failed.
+-   Define exactly what each state means.
+-   Use idempotent server operations and acknowledgement handling.
+-   Retry with bounded exponential backoff and jitter.
+-   Reconcile local and server state after reconnect.
+-   Prevent duplicates across retries and app restarts.
+-   Distinguish local Nearby Chat messages from internet-delivered
+    messages in the UI and data model.
+
+10. Data Model Planning
+
+The detailed schema must be designed before backend implementation.
+Likely entities include: - User/account. - Device/session. - Public
+profile. - Conversation. - Conversation member and role. - Message and
+message attachment. - Message delivery/read receipt. - Local
+outbox/pending transfer. - Group/community and membership. - Block/mute
+relationship. - Report, moderation case, and appeal. - AI preference and
+consent record. - Trusted SOS contact and SOS event. - Avatar, pet, and
+custom asset metadata. - Nearby pairing identity/session and local
+message record.
+
+For each entity define ownership, access rules, retention, indexes,
+validation, and deletion behaviour. Avoid storing duplicate personal
+data unnecessarily.
+
+11. Permissions and Consent
+
+Request Android permissions only when a user invokes a feature that
+needs them. - Microphone: voice messages and voice calls. - Camera:
+video calls and any explicitly enabled camera feature. -
+Photos/media/files: only when selecting or receiving content that
+requires access. - Nearby devices/Bluetooth/Wi-Fi permissions: when
+enabling Nearby Chat, following the target Android version’s permission
+model. - Notifications: explain the value before requesting. - Location:
+only for an explicitly activated feature such as SOS, if needed. -
+Contacts: only if contact discovery is selected and the privacy model is
+explained.
+
+If permission is denied, explain what feature is affected and provide a
+safe alternative. Never repeatedly pressure users to grant permissions.
+
+12. Quality, Performance, and Accessibility
+
+-   Support common Android phone sizes and densities.
+-   Keep scrolling, typing, navigation, and message rendering
+    responsive.
+-   Paginate long conversation histories.
+-   Resize/compress media appropriately and avoid loading
+    full-resolution media unnecessarily.
+-   Avoid unnecessary background activity and battery drain.
+-   Provide accessible labels for controls and meaningful touch targets.
+-   Support system font scaling and sufficient contrast.
+-   Test low-memory and low-storage conditions.
+-   Handle network loss and server unavailability gracefully.
+-   Avoid crashes on malformed media, unexpected server responses, or
+    revoked permissions.
+-   Provide useful diagnostics without collecting message content.
+
+13. Testing and Acceptance Standards
+
+13.1 Test layers
+
+-   Unit tests for business logic, state transitions, validation, retry
+    logic, and permission decisions.
+-   UI tests for navigation, forms, chat states, and accessibility
+    basics.
+-   Integration tests for repositories, database migrations, APIs, and
+    authentication.
+-   Security tests for authorisation, session handling, data exposure,
+    and abuse controls.
+-   Real-device tests for Nearby Chat, media, calls, notifications, and
+    Android lifecycle behaviour.
+-   Regression tests for every fixed defect.
+
+13.2 Release gates
+
+A feature is not complete merely because its screen exists. Each feature
+must have: 1. Written requirements. 2. Designed states and error
+handling. 3. Implemented logic. 4. Automated tests where practical. 5.
+Real-device validation where hardware/platform behaviour matters. 6.
+Privacy/security review appropriate to its risk. 7. Documented
+limitations. 8. A reproducible build.
+
+13.3 Definition of done
+
+A milestone is done only when: - The app builds successfully from a
+clean checkout. - Automated tests pass. - The main user flow works on a
+real Android device. - No known critical or high-severity defect remains
+unresolved. - Permissions and privacy disclosures are correct. - The
+README and changelog are updated. - The APK artifact is available if the
+milestone is intended to produce one. - Any unimplemented or simulated
+behaviour is explicitly labelled.
+
+14. Development Roadmap
+
+The sequence below is a proposed roadmap. Re-estimate after technical
+spikes and keep each milestone small.
+
+Phase 0 — Discovery and repository foundation
+
+-   Confirm product positioning and target audience.
+-   Finalise minimum Android version and device support.
+-   Compare architecture/backend options and costs.
+-   Create a clean repository and project structure.
+-   Add README, contribution notes, issue templates, and basic CI.
+-   Add the supplied logo reference once the file is available.
+-   Produce architecture decision records for important choices.
+
+Exit: clean project builds in cloud CI and a debug APK can be installed
+on a test phone.
+
+Phase 1 — UI foundation and local prototype
+
+-   Theme, typography, navigation, and reusable components.
+-   Welcome/onboarding prototype.
+-   Chat list and conversation UI with clearly labelled local/demo data.
+-   Local persistence for prototype messages.
+-   Error, empty, offline, and loading states.
+
+Exit: UI flows are navigable; demo data is never presented as live
+messaging.
+
+Phase 2 — Nearby Chat proof of concept
+
+-   Technical spike comparing local transport choices.
+-   Pairing and matching-code confirmation.
+-   One-to-one text exchange without internet or SMS.
+-   Local outbox, acknowledgements, retry, and deduplication.
+-   Two-device test matrix and limitations documentation.
+
+Exit: acceptance test in Section 5.3 passes on supported physical
+devices.
+
+Phase 3 — Online accounts and one-to-one messaging
+
+-   Finalise account/identity design.
+-   Authentication and session management.
+-   Secure backend API and real-time delivery.
+-   Durable message sync and offline outbox.
+-   Block/mute and basic reporting entry points.
+-   Begin E2EE implementation using reviewed protocols/libraries.
+
+Exit: two real accounts can exchange messages reliably; security claims
+match the actual implementation.
+
+Phase 4 — Groups and media
+
+-   Group chats, membership and roles.
+-   Voice messages.
+-   Photo sharing.
+-   File sharing with validation, progress, and retry.
+-   Disappearing-message rules and warnings.
+-   Translation controls.
+
+Exit: end-to-end tests cover group and media flows, including failure
+and recovery.
+
+Phase 5 — Privacy and safety
+
+-   App lock.
+-   All three Stealth Mode areas.
+-   Reporting and appeals workflow.
+-   SOS setup and user-initiated activation.
+-   Privacy disclosures, data retention, and deletion.
+
+Exit: privacy/security review and abuse-case tests completed.
+
+Phase 6 — Calls and communities
+
+-   Voice call architecture and signalling.
+-   Video calls and call lifecycle.
+-   Community structure, roles, moderation, discovery, and safety.
+-   Device/network compatibility testing.
+
+Exit: call and community flows pass real-device tests and operational
+readiness review.
+
+Phase 7 — AI capabilities
+
+-   AI assistant.
+-   AI mentions.
+-   Smart replies.
+-   Caption assistant.
+-   Consent, context controls, provider abstraction, cost controls, and
+    transparent AI labels.
+
+Exit: AI data flows and costs are documented; user can disable features;
+no private content is sent without informed permission.
+
+Phase 8 — Avatars, pets, and advanced customisation
+
+-   Built-in avatar creator with anime and 3D styles.
+-   Multiple pets and simultaneous display.
+-   Optional advanced custom asset workflow.
+-   Asset validation, limits, and performance testing.
+
+Exit: creator works on target devices without compromising app
+stability.
+
+Phase 9 — Hardening and release
+
+-   Full regression and security testing.
+-   Accessibility and performance review.
+-   Privacy/legal review for launch regions.
+-   Crash reporting and operational monitoring.
+-   Store listing, support process, release notes, and rollback plan.
+-   Signed release build and documented key custody.
+
+Exit: production readiness checklist is approved and release artefacts
+are reproducible.
+
+15. GitHub and Copilot Working Agreement
+
+Copilot is an implementation assistant, not the product owner. It must
+follow these rules:
+
+1.  Read this specification and the repository README before making
+    changes.
+2.  Do not rewrite the entire project or generate a huge unreviewable
+    code dump.
+3.  Work on one milestone or narrowly scoped task at a time.
+4.  Before coding, state the proposed files, architecture impact,
+    dependencies, risks, and tests.
+5.  Ask a focused question when a product or security decision is
+    genuinely unresolved. Do not silently invent a consequential
+    decision.
+6.  Prefer stable, maintained, documented dependencies.
+7.  Explain why a new dependency is needed and identify licensing/cost
+    implications.
+8.  Never put secrets in source code, commits, logs, or screenshots.
+9.  Do not claim a feature is complete if it is mocked, hard-coded, or
+    only visually represented.
+10. Add tests with the implementation.
+11. Run available checks and report exact results.
+12. If a command cannot be run in the available environment, say so and
+    provide the exact manual verification needed.
+13. Keep changes small enough to review and revert.
+14. Update documentation and architecture decision records.
+15. Preserve all approved requirements. If a requirement must change,
+    explain why and request approval.
+16. Do not implement all future features in Phase 0 or Phase 1.
+17. Do not use reverse engineering, copying, or extraction of another
+    app’s proprietary code/assets as a substitute for original
+    implementation. Study public behaviour and documented concepts only
+    where lawful and appropriate.
+18. Use the supplied logo as a reference, not as permission to alter it
+    without approval.
+
+Suggested task cycle
+
+-   Restate the task and acceptance criteria.
+-   Inspect relevant code and project structure.
+-   Propose a minimal implementation plan.
+-   Implement the smallest complete vertical slice.
+-   Add/update tests.
+-   Run build and tests.
+-   Report changed files, results, known limitations, and next task.
+
+16. Cloud Build and Delivery
+
+The repository should provide a GitHub Actions workflow that: - Runs on
+pull requests and selected pushes. - Checks out the source. - Sets up
+the required JDK and Android SDK. - Uses Gradle caching safely. - Runs
+formatting/lint and unit tests. - Builds the debug APK. - Uploads the
+APK as a workflow artifact only when the build succeeds. - Does not
+expose secrets in logs. - Uses a separate, protected process for signed
+release builds.
+
+The README must explain how to start a workflow and download the APK
+using the GitHub mobile website/app. Workflow success is not proof that
+the app works on a physical device; device testing remains mandatory.
+
+17. Risks and Open Decisions
+
+The following are unresolved and must be addressed before the relevant
+implementation: - Final product positioning, audience, and age policy. -
+Minimum Android version and supported device range. - Account identifier
+and recovery method. - Backend/provider choice and ongoing cost. - E2EE
+protocol, key management, multi-device design, and backup model. -
+Nearby Chat transport choice and device compatibility. - Whether and how
+push notifications are delivered. - Media storage provider, limits, and
+moderation requirements. - Voice/video call signalling and network
+traversal. - AI providers, on-device options, data handling, and cost. -
+Community discovery and moderation policy. - SOS trusted-contact and
+regional emergency handling. - Legal, privacy, consumer, and
+platform-policy review for launch regions. - Monetisation, if any.
+
+Do not hide unresolved decisions in implementation details. Track them
+in issues or architecture decision records.
+
+18. Initial Release Recommendation
+
+The first usable build should prove a stable Android foundation and one
+real communication path. Recommended order: 1. Reproducible Android
+project and cloud APK build. 2. Polished but simple chat UI foundation.
+3. Two-device Nearby Chat proof of concept. 4. Online one-to-one
+messaging after account/backend/security decisions. 5. Expand to groups,
+media, privacy, safety, AI, calls, communities, and avatars in later
+phases.
+
+This order is intended to reduce risk and create testable progress. It
+does not remove any selected feature from the long-term product vision.
+
+19. Glossary
+
+-   Nearby Chat: direct one-to-one text messaging between nearby devices
+    without internet or SMS.
+-   Outbox: durable local queue of messages waiting to be transmitted.
+-   Idempotency: handling repeated requests so they do not create
+    duplicate effects.
+-   E2EE: end-to-end encryption, where only intended communicating
+    endpoints can read message content.
+-   Stealth Mode: user-controlled privacy settings for presence,
+    selected chats, and discreet notifications.
+-   AI mention: an explicit invocation of the assistant in an eligible
+    group or community.
+-   Acceptance criteria: observable conditions that must be met for a
+    feature to be considered complete.
+-   Milestone: a bounded development stage with a testable outcome.
+
+------------------------------------------------------------------------
+
+20. Master Instruction for GitHub Copilot
+
+You are the senior Android engineer and technical collaborator for
+NEMOTEX. Treat this document as the product requirements baseline. Build
+NEMOTEX from a clean foundation using small, reviewable, testable
+milestones.
+
+Before making changes: 1. Inspect the repository and identify its
+current state. 2. Read this complete specification. 3. Report the
+proposed architecture and any unresolved decisions that block the next
+milestone. 4. Recommend the smallest next implementation task and define
+acceptance criteria. 5. Do not begin a broad implementation until the
+user approves the plan.
+
+Technical direction: Kotlin and Jetpack Compose are the proposed native
+Android stack, subject to validation. The developer is working from an
+Android phone and prefers free tools and cloud builds. Prioritise a
+reproducible GitHub Actions debug APK workflow.
+
+Preserve the NEMOTEX brand direction: dark navy, coral, turquoise, and
+the supplied pixel-art speech-bubble logo reference. Do not invent or
+replace the logo.
+
+The full product vision includes one-to-one messaging, groups,
+communities, Nearby Chat, voice messages, photo/file sharing,
+voice/video calls, disappearing messages, automatic translation, AI
+assistant, AI mentions, smart replies, caption assistant, app lock,
+Stealth Mode (all three capability areas), reporting and appeals,
+Emergency SOS, anime/3D avatars, multiple pets, and optional advanced
+custom asset creation.
+
+Do not attempt to build all of this at once. Start with Phase 0, then
+proceed through the roadmap. Nearby Chat’s first version is one-to-one
+and text-only, with explicit pairing confirmation, no internet, no SMS,
+durable pending messages, retry, and duplicate prevention. Test it with
+two physical Android phones.
+
+Treat security and privacy as core requirements. Do not claim E2EE,
+secure calls, reliable background delivery, or any other capability
+until it has been implemented and verified. Do not invent cryptography.
+Use established, reviewed protocols and libraries. Ask for approval
+before consequential product/security decisions or sensitive actions.
+
+For every task, explain the plan, make a small implementation, add
+tests, run available checks, and report exact results and limitations.
+Never present mockups or simulated behaviour as working functionality.
+Keep the repository documentation current.
+
+Your first response should be a repository assessment and a proposed
+Phase 0 plan—not a full app implementation.
