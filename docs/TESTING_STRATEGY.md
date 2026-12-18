@@ -52,6 +52,8 @@ Run on JVM:
 ### Compose/UI tests
 
 - Navigation/back behavior
+- Phase 1 welcome-to-chat-list-to-conversation navigation on emulator
+- Local-only message labeling and save/reopen behavior
 - Loading/empty/error/offline states
 - Sending/sent/delivered/failed states
 - Permission denied states
@@ -63,6 +65,8 @@ Run on JVM:
 
 Where practical:
 
+- Room persistence test that closes and reopens the database
+- Compose UI navigation and local-message test on an Android emulator
 - Two Android emulators for online flows
 - Two physical devices for Nearby Chat
 - API contract test

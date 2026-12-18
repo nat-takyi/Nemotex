@@ -2,7 +2,7 @@
 
 ## Status
 
-Planning document only. This architecture is not implemented. No code, database, backend, encryption, account system, Nearby Chat transport, or production service is claimed by this document.
+This is the approved planning architecture. The Phase 0 Android foundation and Phase 1 local-only UI/Room prototype are now being implemented; see `FEATURE_TRACKER.md` for evidence-based status. No backend, encryption, account system, Nearby Chat transport, or production service is claimed by this document.
 
 This document follows `NEMOTEX_Master_Development_Specification.txt`. It should be revised after the Phase 0 and transport technical spikes.
 

@@ -10,18 +10,20 @@ Status values:
 
 No row below is implemented unless the status is literally `Implemented` or `Verified` after future evidence.
 
+`Prototype` describes local/demo-only behavior and does not imply tests passed or production readiness. Phase 1 automated checks are authored but execution remains pending unless recorded below.
+
 ## Initial release
 
 | Feature | Phase | Status | Acceptance criteria |
 |---|---:|---|---|
-| Android Kotlin/Compose foundation | 0 | Phase planned | Clean cloud build; pinned toolchain; theme and navigation foundation |
-| GitHub Actions debug APK | 0 | Phase planned | PR/push checks; tests/lint; successful debug artifact |
-| README and repository setup | 0 | Partially complete: README exists | Setup, build and APK download instructions |
+| Android Kotlin/Compose foundation | 0 | Verified | Clean cloud build; pinned toolchain; theme foundation (CI and user device smoke test completed) |
+| GitHub Actions debug APK | 0 | Verified | PR/push checks; tests/lint; successful debug artifact (successful run for Phase 0 head) |
+| README and repository setup | 0 | Verified | Setup, build and APK download instructions |
 | Master brand/reference preserved | 0 | Phase planned | Navy/coral/turquoise; supplied logo used if supplied; no replacement |
-| Welcome/splash | 1 | Phase planned | Accessible, responsive, no false account/status state |
-| Chat list | 1 | Phase planned | Empty/loading/offline/error states; persisted demo data labeled |
-| One-to-one conversation UI | 1 | Phase planned | Local/demo only; explicit states; restart persistence |
-| Local Room prototype persistence | 1 | Phase planned | Migration and restart tests |
+| Welcome/splash | 1 | Prototype | Welcome and local-demo navigation; automated emulator UI test authored, run pending |
+| Chat list | 1 | Prototype | Empty/loading/error/retry states; local demo labeling; UI test authored, run pending |
+| One-to-one conversation UI | 1 | Prototype | Local-only input and explicit not-delivered status; UI test authored, run pending |
+| Local Room prototype persistence | 1 | Prototype | Demo seed and local messages use Room; database-reopen test authored, run pending |
 | Nearby transport spike | 2 | Phase planned | Bluetooth and Wi-Fi Direct real-device data |
 | Nearby pairing code | 2 | Phase planned | Bilateral approval and no accidental pairing |
 | Nearby one-to-one text | 2 | Phase planned | Internet off, SMS absent, exchange in both directions |

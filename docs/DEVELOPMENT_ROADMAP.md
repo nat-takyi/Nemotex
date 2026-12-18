@@ -99,6 +99,10 @@ Phase 0 complete; minimum SDK and logo decision approved.
 - Font scaling, dark mode, back navigation and portrait screens are reviewed.
 - No fake sent/delivered claims.
 
+**Current implementation note**
+
+Phase 1 local UI and Room persistence code and emulator tests are in progress on `phase-1/local-ui`. Test files are not evidence of passing tests; results must be recorded after execution.
+
 **Exit**
 
 The UI is navigable and persistent demo behavior is distinguishable from live messaging.

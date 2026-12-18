@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "phase-0/**"
+      - "phase-1/**"
   pull_request:
     branches:
       - main
@@ -49,6 +50,14 @@ jobs:
 
       - name: Run lint, unit tests, and assemble debug APK
         run: ./gradlew --no-daemon clean lintDebug testDebugUnitTest assembleDebug
+
+      - name: Run UI and Room persistence tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew --no-daemon connectedDebugAndroidTest
 
       - name: Upload debug APK
         if: success()
